@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year, My Friend! — Winter Friendship</title>
+
+  <!-- Optional Google Fonts with graceful local serif fallbacks for offline use -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --navy-deep: #050b18;
+      --navy-mid: #0d1d3a;
+      --gold-warm: #ffd87d;
+      --gold-bright: #fff1c2;
+      --christmas-red: #c82b39;
+      --snow-white: #f4f7fb;
+      --glass-bg: rgba(11, 22, 46, 0.52);
+      --glass-border: rgba(255, 220, 140, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--navy-deep);
+      color: var(--snow-white);
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Fullscreen Canvas */
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Soft vignette overlay for cinematic depth */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at 50% 52%,
+        rgba(5, 11, 24, 0) 48%,
+        rgba(3, 7, 16, 0.45) 82%,
+        rgba(2, 5, 12, 0.78) 100%
+      );
+      z-index: 2;
+    }
+
+    /* Greeting Text Overlay */
+    .message-overlay {
+      position: fixed;
+      top: clamp(24px, 7vh, 68px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 760px);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .message-overlay.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .message-overlay:not(.visible) {
+      transform: translateX(-50%) translateY(16px);
+    }
+
+    .greeting-title {
+      font-family: "Cinzel", Georgia, "Times New Roman", serif;
+      font-size: clamp(1.75rem, 4.4vw, 3.35rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      color: var(--gold-bright);
+      text-shadow:
+        0 0 18px rgba(255, 210, 105, 0.65),
+        0 0 42px rgba(255, 185, 70, 0.35),
+        0 4px 16px rgba(0, 0, 0, 0.75);
+      margin-bottom: 0.65rem;
+      animation: gentleTitleGlow 4.5s ease-in-out infinite;
+    }
+
+    .greeting-subtitle {
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size: clamp(1.05rem, 2.1vw, 1.48rem);
+      font-weight: 500;
+      line-height: 1.5;
+      color: rgba(244, 247, 251, 0.94);
+      text-shadow:
+        0 2px 12px rgba(0, 0, 0, 0.85),
+        0 0 22px rgba(255, 216, 125, 0.25);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    @keyframes gentleTitleGlow {
+      0%,
+      100% {
+        text-shadow:
+          0 0 16px rgba(255, 210, 105, 0.55),
+          0 0 38px rgba(255, 185, 70, 0.28),
+          0 4px 16px rgba(0, 0, 0, 0.75);
+      }
+      50% {
+        text-shadow:
+          0 0 24px rgba(255, 224, 140, 0.85),
+          0 0 54px rgba(255, 195, 85, 0.45),
+          0 4px 16px rgba(0, 0, 0, 0.75);
+      }
+    }
+
+    /* Floating Controls Bar */
+    .controls {
+      position: fixed;
+      bottom: clamp(16px, 3.2vh, 28px);
+      right: clamp(16px, 3vw, 28px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--gold-bright);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.22s ease, background 0.22s ease,
+        border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .ctrl-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(18, 36, 72, 0.72);
+      border-color: rgba(255, 224, 145, 0.62);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.48),
+        0 0 18px rgba(255, 210, 110, 0.25);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(0);
+    }
+
+    .ctrl-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Gentle pulsing invitation on music button before playback starts */
+    .ctrl-btn.pulse-invite {
+      animation: pulseInvite 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseInvite {
+      0%,
+      100% {
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.38),
+          0 0 0 0 rgba(255, 216, 125, 0.42);
+      }
+      50% {
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.38),
+          0 0 0 10px rgba(255, 216, 125, 0);
+      }
+    }
+
+    /* Subtle mobile adjustment */
+    @media (max-width: 600px) {
+      .controls {
+        right: 50%;
+        transform: translateX(50%);
+      }
+      .ctrl-btn {
+        padding: 9px 14px;
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Main High-Resolution Canvas -->
+  <canvas id="scene" aria-label="Animated Christmas friendship winter scene"></canvas>
+
+  <!-- Cinematic Vignette -->
+  <div class="vignette"></div>
+
+  <!-- Emotional Greeting Message -->
+  <header id="messageOverlay" class="message-overlay" aria-live="polite">
+    <h1 class="greeting-title">Happy New Year, My Friend!</h1>
+    <p class="greeting-subtitle">
+      May this new year bring you happiness, unforgettable memories, and countless beautiful moments. I'm grateful to have you in my life.
+    </p>
+  </header>
+
+  <!-- Glassmorphism Audio & Replay Controls -->
+  <div class="controls">
+    <button id="musicBtn" class="ctrl-btn" type="button" aria-label="Play background music">
+      <svg id="musicIconPlay" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+      <svg id="musicIconPause" viewBox="0 0 24 24" style="display: none" aria-hidden="true">
+        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+      </svg>
+      <span id="musicLabel">Play Music</span>
+    </button>
+
+    <button id="replayBtn" class="ctrl-btn" type="button" aria-label="Replay animation">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"
+        />
+      </svg>
+      <span>Replay</span>
+    </button>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================================
+         1. ORIGINAL CHRISTMAS MUSIC BOX & WARM PAD (Web Audio API)
+            Zero copyrighted files, zero external dependencies.
+         ========================================================================= */
+      class WinterMusicEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.delayNode = null;
+          this.isPlaying = false;
+          this.schedulerId = null;
+          this.stepIndex = 0;
+
+          // Original nostalgic winter waltz in C Major / A minor (BPM ~88, 3/4 feel)
+          this.melody = [
+            // Phrase 1
+            { m: 76, d: 1.0 }, { m: 72, d: 0.5 }, { m: 74, d: 0.5 }, { m: 76, d: 1.0 },
+            { m: 79, d: 1.5 }, { m: 76, d: 0.5 }, { m: 74, d: 1.0 },
+            { m: 72, d: 1.0 }, { m: 69, d: 0.5 }, { m: 71, d: 0.5 }, { m: 72, d: 1.0 },
+            { m: 74, d: 2.0 }, { m: null, d: 1.0 },
+            // Phrase 2
+            { m: 76, d: 1.0 }, { m: 79, d: 0.5 }, { m: 81, d: 0.5 }, { m: 84, d: 1.0 },
+            { m: 83, d: 1.0 }, { m: 79, d: 0.5 }, { m: 76, d: 0.5 }, { m: 79, d: 1.0 },
+            { m: 77, d: 1.0 }, { m: 74, d: 0.5 }, { m: 76, d: 0.5 }, { m: 72, d: 1.0 },
+            { m: 72, d: 2.5 }, { m: null, d: 0.5 }
+          ];
+
+          // Warm accompanying chords
+          this.chords = [
+            [48, 55, 64], // C
+            [53, 57, 65], // F
+            [45, 52, 60], // Am
+            [43, 50, 59], // G
+            [48, 55, 64], // C
+            [52, 59, 64], // Em
+            [53, 57, 65], // F
+            [48, 55, 60]  // C
+          ];
+          this.nextNoteTime = 0;
+          this.chordTimer = 0;
+          this.chordIndex = 0;
+        }
+
+        midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        initContext() {
+          if (this.ctx) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.28;
+
+          // Subtle shimmering stereo-like delay for a spacious winter hall feel
+          this.delayNode = this.ctx.createDelay(1.0);
+          this.delayNode.delayTime.value = 0.34;
+          const feedback = this.ctx.createGain();
+          feedback.gain.value = 0.28;
+          const delayFilter = this.ctx.createBiquadFilter();
+          delayFilter.type = "lowpass";
+          delayFilter.frequency.value = 2100;
+
+          this.delayNode.connect(delayFilter);
+          delayFilter.connect(feedback);
+          feedback.connect(this.delayNode);
+          delayFilter.connect(this.masterGain);
+
+          this.masterGain.connect(this.ctx.destination);
+        }
+
+        playMusicBoxNote(midi, time, duration) {
+          if (!this.ctx || midi === null) return;
+          const freq = this.midiToFreq(midi);
+
+          // Fundamental bell/celesta tone
+          const osc1 = this.ctx.createOscillator();
+          osc1.type = "sine";
+          osc1.frequency.setValueAtTime(freq, time);
+
+          // Delicate harmonic overtone
+          const osc2 = this.ctx.createOscillator();
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(freq * 2, time);
+
+          const gain = this.ctx.createGain();
+          const overtoneGain = this.ctx.createGain();
+          overtoneGain.gain.setValueAtTime(0.16, time);
+
+          gain.gain.setValueAtTime(0.0001, time);
+          gain.gain.linearRampToValueAtTime(0.32, time + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, time + Math.max(1.2, duration * 1.45));
+
+          osc1.connect(gain);
+          osc2.connect(overtoneGain);
+          overtoneGain.connect(gain);
+
+          gain.connect(this.masterGain);
+          gain.connect(this.delayNode);
+
+          osc1.start(time);
+          osc2.start(time);
+          const stopAt = time + Math.max(1.3, duration * 1.6);
+          osc1.stop(stopAt);
+          osc2.stop(stopAt);
+        }
+
+        playWarmPadChord(notes, time, duration) {
+          if (!this.ctx) return;
+          notes.forEach((midi) => {
+            const freq = this.midiToFreq(midi);
+            const osc = this.ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, time);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, time);
+            gain.gain.linearRampToValueAtTime(0.055, time + 0.9);
+            gain.gain.setValueAtTime(0.048, time + duration - 0.8);
+            gain.gain.exponentialRampToValueAtTime(0.0005, time + duration + 0.4);
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(time);
+            osc.stop(time + duration + 0.5);
+          });
+        }
+
+        scheduleLoop() {
+          if (!this.isPlaying || !this.ctx) return;
+          const beatSec = 60 / 88;
+          while (this.nextNoteTime < this.ctx.currentTime + 0.4) {
+            const note = this.melody[this.stepIndex % this.melody.length];
+            const dur = note.d * beatSec;
+            this.playMusicBoxNote(note.m, this.nextNoteTime, dur);
+
+            // Play pad chord every 3 beats
+            if (this.chordTimer <= 0.01) {
+              const chord = this.chords[this.chordIndex % this.chords.length];
+              this.playWarmPadChord(chord, this.nextNoteTime, beatSec * 3.1);
+              this.chordIndex++;
+              this.chordTimer = 3.0;
+            }
+            this.chordTimer -= note.d;
+            this.nextNoteTime += dur;
+            this.stepIndex++;
+          }
+        }
+
+        start() {
+          this.initContext();
+          if (!this.ctx) return;
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+          if (this.isPlaying) return;
+          this.isPlaying = true;
+          this.nextNoteTime = this.ctx.currentTime + 0.08;
+          this.chordTimer = 0;
+          this.schedulerId = window.setInterval(() => this.scheduleLoop(), 120);
+        }
+
+        pause() {
+          this.isPlaying = false;
+          if (this.schedulerId) {
+            clearInterval(this.schedulerId);
+            this.schedulerId = null;
+          }
+        }
+
+        toggle() {
+          if (this.isPlaying) {
+            this.pause();
+          } else {
+            this.start();
+          }
+          return this.isPlaying;
+        }
+      }
+
+      /* =========================================================================
+         2. SCENE SETUP & UTILITIES
+         ========================================================================= */
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const messageOverlay = document.getElementById("messageOverlay");
+      const musicBtn = document.getElementById("musicBtn");
+      const musicIconPlay = document.getElementById("musicIconPlay");
+      const musicIconPause = document.getElementById("musicIconPause");
+      const musicLabel = document.getElementById("musicLabel");
+      const replayBtn = document.getElementById("replayBtn");
+
+      const musicEngine = new WinterMusicEngine();
+
+      let width = 1280;
+      let height = 720;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Animation Timeline (in seconds)
+      let timeline = 0;
+      let lastTimestamp = 0;
+      let messageShown = false;
+      let invitePulsed = false;
+
+      // Utility easing functions
+      const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (edge0, edge1, x) => {
+        const t = clamp((x - edge0) / (edge1 - edge0));
+        return t * t * (3 - 2 * t);
+      };
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+
+      // Particle collections
+      let stars = [];
+      let snowflakes = [];
+      let treeDust = [];
+      let hugParticles = [];
+      let fireworks = [];
+      let footprints = [];
+      let nextFireworkAt = 16.5;
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initEnvironmentParticles();
+      }
+
+      function initEnvironmentParticles() {
+        // Twinkling Stars
+        stars = [];
+        const starCount = Math.floor((width * height) / 9500);
+        for (let i = 0; i < Math.min(180, Math.max(75, starCount)); i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height * 0.62,
+            r: Math.random() * 1.6 + 0.4,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 1.8 + 0.6,
+            warm: Math.random() < 0.25
+          });
+        }
+
+        // Parallax Snowflakes (3 depth layers)
+        snowflakes = [];
+        const flakeCount = Math.min(200, Math.max(95, Math.floor(width / 7.5)));
+        for (let i = 0; i < flakeCount; i++) {
+          const layer = Math.random() < 0.55 ? 0 : Math.random() < 0.8 ? 1 : 2;
+          snowflakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            layer,
+            r: layer === 0 ? 1.1 + Math.random() * 1.2 : layer === 1 ? 2.0 + Math.random() * 1.5 : 3.2 + Math.random() * 2.0,
+            vy: layer === 0 ? 22 + Math.random() * 18 : layer === 1 ? 38 + Math.random() * 24 : 58 + Math.random() * 30,
+            vx: (Math.random() - 0.5) * 14,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 0.7 + Math.random() * 1.1,
+            alpha: layer === 0 ? 0.38 + Math.random() * 0.25 : layer === 1 ? 0.62 + Math.random() * 0.22 : 0.82 + Math.random() * 0.18
+          });
+        }
+
+        // Rising Golden Tree Dust
+        treeDust = [];
+        for (let i = 0; i < 42; i++) {
+          treeDust.push({
+            angle: Math.random() * Math.PI * 2,
+            radius: 0.1 + Math.random() * 0.9,
+            heightFrac: Math.random(),
+            speed: 0.04 + Math.random() * 0.06,
+            r: 1.0 + Math.random() * 2.0,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      /* =========================================================================
+         3. RENDERING LAYERS: SKY, MOON, AURORA, HILLS, SNOWY GROUND
+         ========================================================================= */
+      function drawSky(t, envAlpha) {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+        skyGrad.addColorStop(0, "#040914");
+        skyGrad.addColorStop(0.38, "#0a1733");
+        skyGrad.addColorStop(0.72, "#13294d");
+        skyGrad.addColorStop(1, "#1e365c");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.save();
+        ctx.globalAlpha = envAlpha;
+
+        // Subtle Northern Lights / Atmospheric Mist
+        const auroraGrad = ctx.createLinearGradient(0, height * 0.08, width, height * 0.42);
+        auroraGrad.addColorStop(0, "rgba(70, 145, 195, 0)");
+        auroraGrad.addColorStop(0.35, "rgba(85, 175, 185, 0.085)");
+        auroraGrad.addColorStop(0.65, "rgba(120, 195, 165, 0.06)");
+        auroraGrad.addColorStop(1, "rgba(70, 145, 195, 0)");
+        ctx.fillStyle = auroraGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.25);
+        for (let x = 0; x <= width; x += 60) {
+          const wave = Math.sin(x * 0.004 + t * 0.22) * 28 + Math.cos(x * 0.008 - t * 0.14) * 14;
+          ctx.lineTo(x, height * 0.24 + wave);
+        }
+        ctx.lineTo(width, height * 0.48);
+        ctx.lineTo(0, height * 0.48);
+        ctx.closePath();
+        ctx.fill();
+
+        // Twinkling Stars
+        for (const s of stars) {
+          const twinkle = 0.45 + 0.55 * Math.sin(t * s.speed + s.phase);
+          ctx.fillStyle = s.warm
+            ? `rgba(255, 228, 170, ${twinkle * 0.9})`
+            : `rgba(230, 240, 255, ${twinkle * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Soft Glowing Crescent Moon
+        const moonX = width * (width < 640 ? 0.8 : 0.82);
+        const moonY = height * 0.17;
+        const moonR = Math.min(width, height) * 0.05;
+
+        const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.5, moonX, moonY, moonR * 3.8);
+        moonHalo.addColorStop(0, "rgba(255, 242, 200, 0.34)");
+        moonHalo.addColorStop(0.45, "rgba(210, 228, 255, 0.12)");
+        moonHalo.addColorStop(1, "rgba(210, 228, 255, 0)");
+        ctx.fillStyle = moonHalo;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR * 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crescent body
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff6d8";
+        ctx.fill();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.restore();
+
+        // Draw cutout with matching dark sky color for reliable crescent layering
+        ctx.fillStyle = "#061026";
+        ctx.beginPath();
+        ctx.arc(moonX - moonR * 0.36, moonY - moonR * 0.16, moonR * 0.88, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawHillsAndGround(t, envAlpha, groundY, treeLightStrength) {
+        ctx.save();
+        ctx.globalAlpha = envAlpha;
+
+        // Distant Snow Hill
+        const farGrad = ctx.createLinearGradient(0, groundY - 120, 0, groundY + 40);
+        farGrad.addColorStop(0, "#1d3257");
+        farGrad.addColorStop(1, "#0f1e3a");
+        ctx.fillStyle = farGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(0, groundY - height * 0.08);
+        ctx.quadraticCurveTo(width * 0.25, groundY - height * 0.16, width * 0.52, groundY - height * 0.09);
+        ctx.quadraticCurveTo(width * 0.78, groundY - height * 0.02, width, groundY - height * 0.11);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Distant Pine Silhouettes along ridge
+        ctx.fillStyle = "#0d1b33";
+        const treePositions = [0.06, 0.11, 0.17, 0.24, 0.76, 0.82, 0.88, 0.94];
+        for (const frac of treePositions) {
+          const tx = width * frac;
+          const th = 26 + ((frac * 100) % 18);
+          const ty = groundY - height * 0.068 + Math.sin(frac * 10) * 14;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty - th);
+          ctx.lineTo(tx - th * 0.32, ty);
+          ctx.lineTo(tx + th * 0.32, ty);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Foreground Snowy Ground
+        const snowGrad = ctx.createLinearGradient(0, groundY - 26, 0, height);
+        snowGrad.addColorStop(0, "#c8d9ee");
+        snowGrad.addColorStop(0.28, "#e6eef8");
+        snowGrad.addColorStop(0.75, "#bfd2e8");
+        snowGrad.addColorStop(1, "#8aa4c5");
+        ctx.fillStyle = snowGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(0, groundY - 12);
+        ctx.quadraticCurveTo(width * 0.26, groundY - 30, width * 0.5, groundY - 16);
+        ctx.quadraticCurveTo(width * 0.76, groundY - 2, width, groundY - 22);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Warm golden bounce light cast on snow beneath the Christmas tree
+        if (treeLightStrength > 0.01) {
+          const cx = width * 0.5;
+          const lightGrad = ctx.createRadialGradient(cx, groundY + 4, 12, cx, groundY + 8, Math.min(width * 0.38, 320));
+          lightGrad.addColorStop(0, `rgba(255, 210, 115, ${0.42 * treeLightStrength})`);
+          lightGrad.addColorStop(0.45, `rgba(255, 185, 90, ${0.18 * treeLightStrength})`);
+          lightGrad.addColorStop(1, "rgba(255, 185, 90, 0)");
+          ctx.fillStyle = lightGrad;
+          ctx.beginPath();
+          ctx.ellipse(cx, groundY + 12, Math.min(width * 0.38, 320), 62, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle Footprints left in the snow behind the friends
+        for (const fp of footprints) {
+          ctx.fillStyle = `rgba(105, 130, 165, ${fp.alpha * 0.38})`;
+          ctx.beginPath();
+          ctx.ellipse(fp.x, fp.y, 7, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Delicate snow surface sparkles
+        for (let i = 0; i < 24; i++) {
+          const sx = ((i * 197.3) % 1) * width;
+          const sy = groundY + 8 + ((i * 73.1) % 1) * (height - groundY - 14);
+          const sp = Math.max(0, Math.sin(t * 2.2 + i * 1.9));
+          if (sp > 0.72) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${(sp - 0.72) * 2.8})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      /* =========================================================================
+         4. MAGNIFICENT SWAYING CHRISTMAS TREE
+         ========================================================================= */
+      function drawChristmasTree(t, cx, baseY, treeHeight, growProgress, lightProgress, windStrength) {
+        if (growProgress <= 0.01) return;
+
+        ctx.save();
+        ctx.translate(cx, baseY);
+        ctx.globalAlpha = smoothstep(0, 0.45, growProgress);
+        const scale = 0.85 + 0.15 * easeOutCubic(growProgress);
+        ctx.scale(scale, scale);
+
+        const maxRadius = treeHeight * 0.37;
+
+        // Ground shadow under tree
+        ctx.fillStyle = "rgba(18, 34, 62, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(0, 6, maxRadius * 0.82, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Trunk
+        const trunkW = treeHeight * 0.075;
+        const trunkH = treeHeight * 0.12;
+        const trunkGrad = ctx.createLinearGradient(-trunkW / 2, 0, trunkW / 2, 0);
+        trunkGrad.addColorStop(0, "#2f1b10");
+        trunkGrad.addColorStop(0.5, "#4e2e1c");
+        trunkGrad.addColorStop(1, "#26150b");
+        ctx.fillStyle = trunkGrad;
+        ctx.fillRect(-trunkW / 2, -trunkH, trunkW, trunkH + 6);
+
+        // Wrapped Gift Boxes at the base
+        drawGift(-maxRadius * 0.42, 4, treeHeight * 0.11, treeHeight * 0.085, "#b82534", "#ffd578");
+        drawGift(maxRadius * 0.34, 6, treeHeight * 0.1, treeHeight * 0.075, "#195c5a", "#f5c55d");
+        drawGift(-maxRadius * 0.18, 10, treeHeight * 0.085, treeHeight * 0.068, "#d49c35", "#c82b39");
+
+        // 7 Layered Pine Tiers that sway independently from base to tip
+        const tiers = 7;
+        for (let i = 0; i < tiers; i++) {
+          const tierFrac = i / (tiers - 1); // 0 = bottom, 1 = top
+          const yBottom = -trunkH * 0.65 - tierFrac * (treeHeight * 0.72);
+          const tierH = treeHeight * lerp(0.24, 0.16, tierFrac);
+          const yTop = yBottom - tierH;
+          const halfW = maxRadius * lerp(1.0, 0.22, tierFrac);
+
+          // Flexible breeze sway: base barely moves, top bends gracefully
+          const swayOffset =
+            Math.sin(t * 1.15 - tierFrac * 1.45) *
+            (tierFrac * tierFrac * 12.5 + 1.5) *
+            windStrength;
+          const swayTip =
+            Math.sin(t * 1.15 - (tierFrac + 0.18) * 1.45) *
+            (Math.pow(tierFrac + 0.16, 2) * 14.5 + 2) *
+            windStrength;
+
+          // Pine branch shading gradient
+          const pineGrad = ctx.createLinearGradient(-halfW + swayOffset, yBottom, halfW + swayOffset, yBottom);
+          pineGrad.addColorStop(0, "#0b2e26");
+          pineGrad.addColorStop(0.5, "#175442");
+          pineGrad.addColorStop(1, "#09251e");
+
+          ctx.fillStyle = pineGrad;
+          ctx.beginPath();
+          ctx.moveTo(swayTip, yTop);
+          // Right scalloped pine edge
+          ctx.quadraticCurveTo(halfW * 0.55 + swayOffset, yBottom - tierH * 0.35, halfW + swayOffset, yBottom);
+          ctx.quadraticCurveTo(halfW * 0.48 + swayOffset, yBottom + 10, swayOffset, yBottom + 4);
+          // Left scalloped pine edge
+          ctx.quadraticCurveTo(-halfW * 0.48 + swayOffset, yBottom + 10, -halfW + swayOffset, yBottom);
+          ctx.quadraticCurveTo(-halfW * 0.55 + swayOffset, yBottom - tierH * 0.35, swayTip, yTop);
+          ctx.closePath();
+          ctx.fill();
+
+          // Soft snow dusting on the upper branch edge
+          ctx.fillStyle = "rgba(228, 240, 252, 0.24)";
+          ctx.beginPath();
+          ctx.moveTo(swayTip, yTop + 4);
+          ctx.quadraticCurveTo(halfW * 0.32 + swayOffset, yBottom - tierH * 0.45, halfW * 0.72 + swayOffset, yBottom - 4);
+          ctx.quadraticCurveTo(halfW * 0.25 + swayOffset, yBottom - 16, swayTip, yTop + 16);
+          ctx.closePath();
+          ctx.fill();
+
+          // Flowing Golden Garland Ribbon across tier
+          if (i < tiers - 1) {
+            ctx.strokeStyle = `rgba(255, 212, 110, ${0.72})`;
+            ctx.lineWidth = Math.max(1.8, treeHeight * 0.008);
+            ctx.beginPath();
+            ctx.moveTo(-halfW * 0.76 + swayOffset, yBottom - tierH * 0.16);
+            ctx.quadraticCurveTo(swayOffset, yBottom + 10, halfW * 0.78 + swayOffset, yBottom - tierH * 0.32);
+            ctx.stroke();
+          }
+
+          // Shiny Red & Gold Ornaments
+          const ornCount = i < 2 ? 4 : i < 5 ? 3 : 2;
+          for (let j = 0; j < ornCount; j++) {
+            const oxFrac = ornCount === 1 ? 0 : lerp(-0.68, 0.68, j / (ornCount - 1));
+            const ox = oxFrac * halfW + swayOffset;
+            const oy = yBottom - tierH * (0.18 + ((i + j) % 2) * 0.16);
+            const ornR = treeHeight * 0.019;
+            const isRed = (i + j) % 2 === 0;
+
+            const ornGrad = ctx.createRadialGradient(ox - ornR * 0.35, oy - ornR * 0.35, ornR * 0.1, ox, oy, ornR);
+            if (isRed) {
+              ornGrad.addColorStop(0, "#ff99a4");
+              ornGrad.addColorStop(0.45, "#d6293a");
+              ornGrad.addColorStop(1, "#6b0d17");
+            } else {
+              ornGrad.addColorStop(0, "#fff5d1");
+              ornGrad.addColorStop(0.5, "#f0bd4d");
+              ornGrad.addColorStop(1, "#855910");
+            }
+            ctx.fillStyle = ornGrad;
+            ctx.beginPath();
+            ctx.arc(ox, oy, ornR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Glowing Fairy Lights (illuminate sequentially from bottom to top)
+          const bulbCount = 5 - Math.floor(tierFrac * 2);
+          const tierThreshold = tierFrac * 0.85;
+          const tierLight = smoothstep(tierThreshold, tierThreshold + 0.18, lightProgress);
+          if (tierLight > 0.01) {
+            const colors = ["#ffe48f", "#ff6b72", "#ffd261", "#8ef2c8", "#fff3cc"];
+            for (let b = 0; b < bulbCount; b++) {
+              const bxFrac = lerp(-0.74, 0.74, (b + 0.5) / bulbCount);
+              const bx = bxFrac * halfW + swayOffset;
+              const by = yBottom - tierH * (0.08 + Math.sin(b * 2.1 + i) * 0.14 + 0.12);
+              const twinkle = 0.72 + 0.28 * Math.sin(t * 3.1 + i * 2.3 + b * 1.7);
+              const alpha = tierLight * twinkle;
+              const color = colors[(i + b) % colors.length];
+
+              // Soft outer halo
+              const halo = ctx.createRadialGradient(bx, by, 1, bx, by, treeHeight * 0.048);
+              halo.addColorStop(0, color);
+              halo.addColorStop(1, "rgba(255, 220, 120, 0)");
+              ctx.save();
+              ctx.globalAlpha = alpha * 0.58;
+              ctx.fillStyle = halo;
+              ctx.beginPath();
+              ctx.arc(bx, by, treeHeight * 0.048, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+
+              // Crisp bright bulb core
+              ctx.fillStyle = `rgba(255, 250, 232, ${alpha})`;
+              ctx.beginPath();
+              ctx.arc(bx, by, Math.max(2.1, treeHeight * 0.0085), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Radiant Golden Star on Top
+        const topSway = Math.sin(t * 1.15 - 1.72) * 18.5 * windStrength;
+        const starY = -trunkH * 0.65 - treeHeight * 0.89;
+        const starGlow = smoothstep(0.75, 1.0, lightProgress);
+        const starR = treeHeight * 0.052;
+
+        if (starGlow > 0.01) {
+          const haloR = starR * (3.6 + 0.4 * Math.sin(t * 2.6));
+          const starHalo = ctx.createRadialGradient(topSway, starY, 2, topSway, starY, haloR);
+          starHalo.addColorStop(0, `rgba(255, 248, 205, ${0.85 * starGlow})`);
+          starHalo.addColorStop(0.35, `rgba(255, 210, 95, ${0.38 * starGlow})`);
+          starHalo.addColorStop(1, "rgba(255, 200, 75, 0)");
+          ctx.fillStyle = starHalo;
+          ctx.beginPath();
+          ctx.arc(topSway, starY, haloR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawStar(topSway, starY, 5, starR, starR * 0.44, lerp("#8c733a", "#fff3bd", starGlow));
+
+        // Magical Rising Golden Dust around tree
+        if (lightProgress > 0.1) {
+          for (const d of treeDust) {
+            const hFrac = (d.heightFrac + t * d.speed) % 1;
+            const radius = maxRadius * lerp(1.08, 0.25, hFrac) * d.radius;
+            const x = Math.cos(d.angle + t * 0.28) * radius;
+            const y = -hFrac * treeHeight * 0.92;
+            const alpha = Math.sin(hFrac * Math.PI) * (0.45 + 0.55 * Math.sin(t * 3 + d.phase)) * lightProgress;
+            ctx.fillStyle = `rgba(255, 232, 160, ${alpha * 0.72})`;
+            ctx.beginPath();
+            ctx.arc(x, y, d.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawGift(x, y, w, h, boxColor, ribbonColor) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = boxColor;
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h, w, h, 3);
+        ctx.fill();
+        // Lid highlight
+        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.fillRect(-w / 2 - 2, -h, w + 4, h * 0.24);
+        // Ribbon cross
+        ctx.fillStyle = ribbonColor;
+        ctx.fillRect(-w * 0.1, -h, w * 0.2, h);
+        ctx.fillRect(-w / 2, -h * 0.55, w, h * 0.16);
+        // Cute bow
+        ctx.beginPath();
+        ctx.ellipse(-w * 0.12, -h - 3, w * 0.14, h * 0.12, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(w * 0.12, -h - 3, w * 0.14, h * 0.12, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStar(cx, cy, spikes, outerR, innerR, color) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      /* =========================================================================
+         5. THE TWO FRIENDS (Charming Storybook 2D with 3D-inspired shading)
+         ========================================================================= */
+      function drawFriend(opts) {
+        const {
+          x,
+          y,
+          scale,
+          dir, // 1 = facing right, -1 = facing left
+          walkPhase,
+          isWalking,
+          hugProgress, // 0 = standing, 1 = warmly embracing
+          coatColor,
+          coatDark,
+          scarfColor,
+          beanieColor,
+          hairColor,
+          time
+        } = opts;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale * dir, scale);
+
+        // Soft ground contact shadow
+        ctx.fillStyle = "rgba(22, 38, 66, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 24, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bob = isWalking ? Math.abs(Math.sin(walkPhase)) * -5.5 : Math.sin(time * 2.1) * -1.4;
+        const lean = hugProgress * 0.16; // Gently lean forward into the embrace
+
+        ctx.translate(0, bob);
+        ctx.rotate(lean);
+
+        // Legs & Boots
+        const stride = isWalking ? Math.sin(walkPhase) * 12 : 0;
+        const backLegX = -stride * 0.8;
+        const frontLegX = stride * 0.8;
+
+        // Back leg
+        drawLeg(backLegX, -32, "#232a36");
+        // Front leg
+        drawLeg(frontLegX, -32, "#2c3442");
+
+        // Cozy Winter Coat (bell silhouette with subtle 3D gradient)
+        const coatGrad = ctx.createLinearGradient(-22, -78, 22, -22);
+        coatGrad.addColorStop(0, coatColor);
+        coatGrad.addColorStop(1, coatDark);
+        ctx.fillStyle = coatGrad;
+        ctx.beginPath();
+        ctx.moveTo(-16, -78);
+        ctx.quadraticCurveTo(0, -82, 16, -78);
+        ctx.lineTo(24, -28);
+        ctx.quadraticCurveTo(0, -21, -24, -28);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fluffy cream fur trim along coat bottom
+        ctx.fillStyle = "#f2eee6";
+        ctx.beginPath();
+        ctx.ellipse(0, -27, 23, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Coat buttons
+        ctx.fillStyle = "rgba(255, 226, 155, 0.85)";
+        ctx.beginPath();
+        ctx.arc(6, -60, 2.1, 0, Math.PI * 2);
+        ctx.arc(7, -46, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Trailing Scarf tail (moves softly with walking & winter breeze)
+        const scarfWave = Math.sin(time * 3.4 - dir) * (isWalking ? 9 : 4.5);
+        ctx.fillStyle = scarfColor;
+        ctx.beginPath();
+        ctx.moveTo(-10, -76);
+        ctx.quadraticCurveTo(-28, -68 + scarfWave * 0.4, -36, -50 + scarfWave);
+        ctx.lineTo(-27, -47 + scarfWave);
+        ctx.quadraticCurveTo(-20, -63 + scarfWave * 0.3, -4, -71);
+        ctx.closePath();
+        ctx.fill();
+
+        // Scarf neck wrap
+        ctx.beginPath();
+        ctx.roundRect(-17, -83, 34, 12, 6);
+        ctx.fill();
+
+        // Head
+        const headX = 1;
+        const headY = -98;
+        ctx.save();
+        ctx.translate(headX, headY);
+        ctx.rotate(hugProgress * 0.14); // Gentle head tilt toward friend
+
+        // Skin tone
+        ctx.fillStyle = "#f7d4bc";
+        ctx.beginPath();
+        ctx.arc(0, 0, 17, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rosy winter cheek
+        ctx.fillStyle = "rgba(232, 108, 114, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(8, 3, 4.5, 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair peek
+        ctx.fillStyle = hairColor;
+        ctx.beginPath();
+        ctx.arc(-4, -3, 15.5, Math.PI * 0.72, Math.PI * 1.9);
+        ctx.fill();
+
+        // Eye (closes gently with a happy smile during the hug)
+        ctx.strokeStyle = "#2b1d16";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        if (hugProgress > 0.45) {
+          // Happy closed eye arc
+          ctx.beginPath();
+          ctx.arc(7, -2, 3.2, Math.PI * 0.1, Math.PI * 0.9);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#2b1d16";
+          ctx.beginPath();
+          ctx.arc(7, -2, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Warm gentle smile
+        ctx.beginPath();
+        ctx.arc(6, 5, 4.5, 0.15, Math.PI * 0.65);
+        ctx.stroke();
+
+        // Cozy Beanie Hat
+        ctx.fillStyle = beanieColor;
+        ctx.beginPath();
+        ctx.arc(0, -6, 17.5, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Beanie rim
+        ctx.fillStyle = scarfColor;
+        ctx.beginPath();
+        ctx.roundRect(-18.5, -10, 37, 7.5, 4);
+        ctx.fill();
+
+        // Cute fluffy pom-pom
+        ctx.fillStyle = "#f7f3eb";
+        ctx.beginPath();
+        ctx.arc(-2, -25, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Front Arm (swings when walking, wraps forward warmly during the hug)
+        ctx.save();
+        ctx.translate(2, -70);
+        const armAngle = isWalking
+          ? -Math.sin(walkPhase) * 0.45
+          : lerp(0.18, -1.18, hugProgress); // Reach forward to embrace
+        ctx.rotate(armAngle);
+        ctx.fillStyle = coatColor;
+        ctx.beginPath();
+        ctx.roundRect(-6, -4, 12, 30, 6);
+        ctx.fill();
+        // Cozy mitten
+        ctx.fillStyle = scarfColor;
+        ctx.beginPath();
+        ctx.arc(0, 27, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawLeg(offsetX, topY, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(offsetX - 6, topY, 12, 26, 4);
+        ctx.fill();
+        // Boot
+        ctx.fillStyle = "#1a1412";
+        ctx.beginPath();
+        ctx.roundRect(offsetX - 7, topY + 21, 17, 11, 5);
+        ctx.fill();
+      }
+
+      /* =========================================================================
+         6. SNOW, HUG SPARKLES & TASTEFUL DISTANT FIREWORKS
+         ========================================================================= */
+      function updateAndDrawSnow(dt, t, envAlpha) {
+        ctx.save();
+        ctx.globalAlpha = envAlpha;
+        for (const f of snowflakes) {
+          const sway = Math.sin(t * f.swaySpeed + f.swayPhase) * (10 + f.layer * 8);
+          f.y += f.vy * dt;
+          f.x += (f.vx + sway * 0.3) * dt;
+
+          if (f.y > height + 10) {
+            f.y = -10;
+            f.x = Math.random() * width;
+          }
+          if (f.x < -20) f.x = width + 20;
+          if (f.x > width + 20) f.x = -20;
+
+          ctx.fillStyle = `rgba(244, 248, 255, ${f.alpha})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function spawnHugSparkle(cx, cy) {
+        hugParticles.push({
+          x: cx + (Math.random() - 0.5) * 65,
+          y: cy - 35 + (Math.random() - 0.5) * 55,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -18 - Math.random() * 26,
+          life: 0,
+          maxLife: 1.4 + Math.random() * 1.4,
+          size: 1.8 + Math.random() * 3.0,
+          isHeart: Math.random() < 0.25
+        });
+      }
+
+      function updateAndDrawHugParticles(dt, cx, cy, hugProgress) {
+        if (hugProgress > 0.35 && Math.random() < 0.36) {
+          spawnHugSparkle(cx, cy);
+        }
+
+        // Soft warm aura glow behind the hugging friends
+        if (hugProgress > 0.05) {
+          const auraR = 95 + Math.sin(timeline * 2.5) * 8;
+          const aura = ctx.createRadialGradient(cx, cy - 52, 10, cx, cy - 52, auraR);
+          aura.addColorStop(0, `rgba(255, 224, 145, ${0.28 * hugProgress})`);
+          aura.addColorStop(0.55, `rgba(255, 190, 95, ${0.1 * hugProgress})`);
+          aura.addColorStop(1, "rgba(255, 190, 95, 0)");
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(cx, cy - 52, auraR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = hugParticles.length - 1; i >= 0; i--) {
+          const p = hugParticles[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            hugParticles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          const frac = p.life / p.maxLife;
+          const alpha = Math.sin(frac * Math.PI);
+
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.88;
+          if (p.isHeart) {
+            ctx.fillStyle = "#ffccd5";
+            ctx.translate(p.x, p.y);
+            ctx.scale(p.size * 0.32, p.size * 0.32);
+            ctx.beginPath();
+            ctx.moveTo(0, 3);
+            ctx.bezierCurveTo(-5, -3, -9, 2, 0, 10);
+            ctx.bezierCurveTo(9, 2, 5, -3, 0, 3);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "#ffe59e";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      function spawnFirework() {
+        const fx = width * (0.14 + Math.random() * 0.72);
+        const fy = height * (0.14 + Math.random() * 0.25);
+        const palette = ["#ffe28a", "#ffd166", "#ff9eaa", "#e0f2ff"];
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        const particles = [];
+        const count = 34;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+          const speed = 36 + Math.random() * 68;
+          particles.push({
+            x: fx,
+            y: fy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0,
+            maxLife: 1.5 + Math.random() * 0.9,
+            r: 1.4 + Math.random() * 1.4
+          });
+        }
+        fireworks.push({ color, particles });
+      }
+
+      function updateAndDrawFireworks(dt) {
+        if (timeline >= nextFireworkAt) {
+          spawnFirework();
+          nextFireworkAt = timeline + 2.4 + Math.random() * 2.2;
+        }
+
+        for (let f = fireworks.length - 1; f >= 0; f--) {
+          const fw = fireworks[f];
+          let alive = 0;
+          for (const p of fw.particles) {
+            p.life += dt;
+            if (p.life >= p.maxLife) continue;
+            alive++;
+            p.vy += 22 * dt; // subtle gravity
+            p.vx *= 0.985;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            const alpha = (1 - p.life / p.maxLife) * 0.8;
+            ctx.fillStyle = fw.color;
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          if (alive === 0) fireworks.splice(f, 1);
+        }
+      }
+
+      /* =========================================================================
+         7. MAIN CINEMATIC ANIMATION LOOP
+         ========================================================================= */
+      let lastFootstep = 0;
+
+      function animate(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+        timeline += dt;
+
+        // Cinematic Timing Milestones
+        const envAlpha = smoothstep(0.0, 1.8, timeline);
+        const treeGrow = smoothstep(1.2, 3.6, timeline);
+        const lightProgress = smoothstep(2.4, 6.0, timeline);
+        const windStrength = smoothstep(2.5, 5.2, timeline);
+
+        // Non-intrusive pulse on music button once tree lights up
+        if (!invitePulsed && timeline > 4.2 && !musicEngine.isPlaying) {
+          musicBtn.classList.add("pulse-invite");
+          invitePulsed = true;
+        }
+
+        // Walking & Reunion Timing
+        const walkStart = 5.4;
+        const walkEnd = 12.2;
+        const walkProgress = smoothstep(walkStart, walkEnd, timeline);
+        const isWalking = timeline >= walkStart && timeline < walkEnd;
+
+        // Embrace starts smoothly after a brief pause at center
+        const hugProgress = smoothstep(12.6, 14.4, timeline);
+
+        // Reveal exact New Year greeting after emotional pause
+        if (!messageShown && timeline >= 15.8) {
+          messageOverlay.classList.add("visible");
+          messageShown = true;
+        }
+
+        // Layout Metrics
+        const groundY = height * 0.78;
+        const treeHeight = Math.min(height * 0.56, width * 0.42, 430);
+        const charScale = Math.min(1.05, Math.max(0.68, height / 700));
+        const cx = width * 0.5;
+
+        // Draw Layers
+        drawSky(timeline, envAlpha);
+        updateAndDrawFireworks(dt);
+        drawHillsAndGround(timeline, envAlpha, groundY, lightProgress);
+        drawChristmasTree(timeline, cx, groundY - 4, treeHeight, treeGrow, lightProgress, windStrength);
+
+        // Character Positions (approach symmetrically to meet near center)
+        const meetOffset = lerp(34, 15, hugProgress) * charScale;
+        const f1X = lerp(-60, cx - meetOffset, walkProgress);
+        const f2X = lerp(width + 60, cx + meetOffset, walkProgress);
+        const friendsY = groundY + 18 * charScale;
+        const walkPhase = (timeline - walkStart) * 6.0;
+
+        // Record subtle snow footprints while walking
+        if (isWalking && timeline - lastFootstep > 0.48) {
+          footprints.push({ x: f1X - 8, y: friendsY + 2, alpha: 1 });
+          footprints.push({ x: f2X + 8, y: friendsY + 2, alpha: 1 });
+          if (footprints.length > 44) footprints.splice(0, 2);
+          lastFootstep = timeline;
+        }
+
+        // Draw hug aura & sparkles behind/around friends
+        updateAndDrawHugParticles(dt, cx, friendsY - 12 * charScale, hugProgress);
+
+        // Friend One (Left — Christmas Red Coat, Cream Scarf & Beanie)
+        drawFriend({
+          x: f1X,
+          y: friendsY,
+          scale: charScale,
+          dir: 1,
+          walkPhase,
+          isWalking,
+          hugProgress,
+          coatColor: "#c82b39",
+          coatDark: "#7d1620",
+          scarfColor: "#f7eedd",
+          beanieColor: "#b32431",
+          hairColor: "#3b2316",
+          time: timeline
+        });
+
+        // Friend Two (Right — Deep Teal/Navy Coat, Warm Gold Scarf & Beanie)
+        drawFriend({
+          x: f2X,
+          y: friendsY,
+          scale: charScale,
+          dir: -1,
+          walkPhase: walkPhase + 0.35,
+          isWalking,
+          hugProgress,
+          coatColor: "#1a5f6b",
+          coatDark: "#0e3942",
+          scarfColor: "#f2c15a",
+          beanieColor: "#144954",
+          hairColor: "#261a14",
+          time: timeline
+        });
+
+        // Foreground Falling Snow
+        updateAndDrawSnow(dt, timeline, envAlpha);
+
+        requestAnimationFrame(animate);
+      }
+
+      /* =========================================================================
+         8. CONTROLS & EVENT LISTENERS
+         ========================================================================= */
+      function updateMusicButtonUI(playing) {
+        musicIconPlay.style.display = playing ? "none" : "block";
+        musicIconPause.style.display = playing ? "block" : "none";
+        musicLabel.textContent = playing ? "Pause Music" : "Play Music";
+        if (playing) {
+          musicBtn.classList.remove("pulse-invite");
+        }
+      }
+
+      musicBtn.addEventListener("click", () => {
+        const playing = musicEngine.toggle();
+        updateMusicButtonUI(playing);
+      });
+
+      replayBtn.addEventListener("click", () => {
+        timeline = 0;
+        messageShown = false;
+        invitePulsed = false;
+        hugParticles = [];
+        fireworks = [];
+        footprints = [];
+        nextFireworkAt = 16.5;
+        messageOverlay.classList.remove("visible");
+        if (!musicEngine.isPlaying) {
+          musicBtn.classList.remove("pulse-invite");
+        }
+      });
+
+      window.addEventListener("resize", resize);
+      window.addEventListener("load", () => {
+        resize();
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
